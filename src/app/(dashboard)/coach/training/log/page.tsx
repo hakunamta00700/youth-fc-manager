@@ -8,10 +8,9 @@ import {
   Users,
   Tag,
   Calendar,
-  Clock,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
+import { useCoachRecord } from "@/lib/useCoachRecord";
 import { cn } from "@/lib/utils";
 
 const classOptions = ["유치부 A", "유치부 B", "초등저 A", "초등저 B"];
@@ -35,32 +34,31 @@ const students = [
   { id: "6", name: "강민서" },
 ];
 
-interface StudentEval {
-  id: string;
-  name: string;
-  grade: string;
-}
+const initialLog = {
+  trainingType: "기초 드리블",
+  difficulty: "중급",
+  intensity: "중간",
+  duration: "90분",
+  content: "",
+  visibility: "all",
+  keywords: "",
+  studentEvals: students.map((s) => ({ ...s, grade: "B" })),
+};
 
 export default function CoachTrainingLogPage() {
   const [selectedClass, setSelectedClass] = useState("유치부 A");
-  const [trainingType, setTrainingType] = useState("기초 드리블");
-  const [difficulty, setDifficulty] = useState("중급");
-  const [intensity, setIntensity] = useState("중간");
-  const [duration, setDuration] = useState("90분");
-  const [content, setContent] = useState("");
-  const [visibility, setVisibility] = useState("all");
-  const [keywords, setKeywords] = useState("");
-  const [studentEvals, setStudentEvals] = useState<StudentEval[]>(
-    students.map((s) => ({ id: s.id, name: s.name, grade: "B" }))
+  const today = new Date().toISOString().split("T")[0];
+  const { record, update, save, message } = useCoachRecord(
+    `training:${today}:${selectedClass}`, initialLog
   );
+  const { trainingType, difficulty, intensity, duration, content, visibility, keywords, studentEvals } = record;
+  const change = (fields: Partial<typeof initialLog>) => update({ ...record, ...fields });
 
   const updateGrade = (studentId: string, grade: string) => {
-    setStudentEvals((prev) =>
-      prev.map((e) => (e.id === studentId ? { ...e, grade } : e))
-    );
+    change({
+      studentEvals: studentEvals.map((e) => (e.id === studentId ? { ...e, grade } : e)),
+    });
   };
-
-  const today = new Date().toISOString().split("T")[0];
 
   return (
     <div className="space-y-6">
@@ -107,7 +105,7 @@ export default function CoachTrainingLogPage() {
             </label>
             <select
               value={trainingType}
-              onChange={(e) => setTrainingType(e.target.value)}
+              onChange={(e) => change({ trainingType: e.target.value })}
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
             >
               {trainingTypes.map((t) => (
@@ -123,7 +121,7 @@ export default function CoachTrainingLogPage() {
             </label>
             <select
               value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
+              onChange={(e) => change({ difficulty: e.target.value })}
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
             >
               {difficultyLevels.map((d) => (
@@ -140,7 +138,7 @@ export default function CoachTrainingLogPage() {
             <input
               type="text"
               value={duration}
-              onChange={(e) => setDuration(e.target.value)}
+              onChange={(e) => change({ duration: e.target.value })}
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
             />
           </div>
@@ -155,7 +153,7 @@ export default function CoachTrainingLogPage() {
             {intensityLevels.map((level) => (
               <button
                 key={level}
-                onClick={() => setIntensity(level)}
+                onClick={() => change({ intensity: level })}
                 className={cn(
                   "rounded-lg border px-4 py-2 text-sm font-medium transition-colors",
                   intensity === level
@@ -188,13 +186,10 @@ export default function CoachTrainingLogPage() {
                     key={kw}
                     onClick={() => {
                       const current = keywords ? keywords.split(", ") : [];
-                      if (current.includes(kw)) {
-                        setKeywords(
-                          current.filter((k) => k !== kw).join(", ")
-                        );
-                      } else {
-                        setKeywords([...current, kw].join(", "));
-                      }
+                      const next = current.includes(kw)
+                        ? current.filter((k) => k !== kw)
+                        : [...current, kw];
+                      change({ keywords: next.join(", ") });
                     }}
                     className={cn(
                       "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
@@ -212,7 +207,7 @@ export default function CoachTrainingLogPage() {
             <input
               type="text"
               value={keywords}
-              onChange={(e) => setKeywords(e.target.value)}
+              onChange={(e) => change({ keywords: e.target.value })}
               placeholder="직접 입력..."
               className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             />
@@ -223,7 +218,7 @@ export default function CoachTrainingLogPage() {
             </label>
             <textarea
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={(e) => change({ content: e.target.value })}
               rows={4}
               placeholder="오늘의 훈련 내용을 상세히 기록하세요..."
               className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
@@ -269,7 +264,7 @@ export default function CoachTrainingLogPage() {
             </label>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => setVisibility("all")}
+                onClick={() => change({ visibility: "all" })}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors",
                   visibility === "all"
@@ -281,7 +276,7 @@ export default function CoachTrainingLogPage() {
                 전체 공개
               </button>
               <button
-                onClick={() => setVisibility("staff")}
+                onClick={() => change({ visibility: "staff" })}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors",
                   visibility === "staff"
@@ -293,7 +288,7 @@ export default function CoachTrainingLogPage() {
                 스태프만
               </button>
               <button
-                onClick={() => setVisibility("private")}
+                onClick={() => change({ visibility: "private" })}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors",
                   visibility === "private"
@@ -307,8 +302,9 @@ export default function CoachTrainingLogPage() {
             </div>
           </div>
 
-          <div className="flex justify-end">
-            <button className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span role="status" className="text-xs text-gray-600">{message}</span>
+            <button onClick={save} className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800">
               <Save className="h-4 w-4" />
               저장
             </button>

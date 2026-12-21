@@ -154,7 +154,7 @@ function Topbar({
           </button>
 
           {notificationOpen && (
-            <div className="absolute right-0 top-full mt-1 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+            <div className="fixed right-4 top-16 w-[min(22rem,calc(100vw-2rem))] sm:absolute sm:right-0 sm:top-full sm:mt-1 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
               <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-gray-900">알림</p>

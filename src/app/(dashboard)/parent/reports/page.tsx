@@ -61,7 +61,9 @@ export default function ParentReportsPage() {
 
   const maxScore = Math.max(...monthlyScores.map((s) => s.score));
   const chartHeight = 180;
-  const chartWidth = 100;
+  const monthIndex = monthlyScores.findIndex((m) => selectedMonth === `2026년 ${m.month}`);
+  const previous = monthlyScores[monthIndex - 1].score;
+  const delta = monthlyScores[monthIndex].score - previous;
 
   return (
     <div className="space-y-6">
@@ -80,10 +82,9 @@ export default function ParentReportsPage() {
           onChange={(e) => setSelectedMonth(e.target.value)}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
         >
-          <option>2026년 6월</option>
-          <option>2026년 5월</option>
-          <option>2026년 4월</option>
-          <option>2026년 3월</option>
+          {monthlyScores.slice(2).reverse().map(({ month }) => (
+            <option key={month}>2026년 {month}</option>
+          ))}
         </select>
       </div>
 
@@ -118,8 +119,8 @@ export default function ParentReportsPage() {
                     key={i}
                     x1={150}
                     y1={150}
-                    x2={150 + x}
-                    y2={150 + y}
+                    x2={x}
+                    y2={y}
                     stroke="#e5e7eb"
                     strokeWidth="1"
                   />
@@ -208,7 +209,7 @@ export default function ParentReportsPage() {
         </Card>
 
         {/* Monthly Trend Card */}
-        <Card title="월별 성장 추이" subtitle="6개월 추이">
+        <Card title="월별 성장 추이" subtitle={selectedMonth}>
           <div className="flex items-end justify-between gap-1" style={{ height: chartHeight + 40 }}>
             {monthlyScores.map((m, i) => {
               const barHeight = (m.score / maxScore) * (chartHeight - 20);
@@ -221,7 +222,7 @@ export default function ParentReportsPage() {
                     className="w-full rounded-t-md transition-all"
                     style={{
                       height: `${barHeight}px`,
-                      backgroundColor: m.score >= 75 ? "#10b981" : m.score >= 65 ? "#3b82f6" : "#f59e0b",
+                      backgroundColor: i === monthIndex ? "#10b981" : "#3b82f6",
                     }}
                   />
                   <span className="text-[10px] text-gray-500">{m.month}</span>
@@ -230,8 +231,11 @@ export default function ParentReportsPage() {
             })}
           </div>
           <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
-            <TrendingUp className="h-4 w-4 text-green-600" />
-            <span>전월 대비 4점 상승 (+5.9%)</span>
+            <TrendingUp className={delta < 0 ? "h-4 w-4 -scale-y-100" : "h-4 w-4"} />
+            <span>
+              전월 대비 {Math.abs(delta)}점 {delta < 0 ? "하락" : "상승"}
+              {" "}({delta > 0 ? "+" : ""}{((delta / previous) * 100).toFixed(1)}%)
+            </span>
           </div>
         </Card>
       </div>

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { clearCoachRecords } from "@/lib/useCoachRecord";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trophy, Eye, EyeOff, Loader2 } from "lucide-react";
 
 function LoginPage() {
   const router = useRouter();
+  useEffect(clearCoachRecords, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);

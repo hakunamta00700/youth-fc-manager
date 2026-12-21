@@ -7,10 +7,9 @@ import {
   XCircle,
   Clock,
   Save,
-  Filter,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
+import { useCoachRecord } from "@/lib/useCoachRecord";
 import { cn } from "@/lib/utils";
 
 interface Student {
@@ -67,13 +66,16 @@ const statusConfig = {
 
 export default function CoachAttendancePage() {
   const [selectedClass, setSelectedClass] = useState("유치부 A");
-  const [students, setStudents] = useState<Student[]>(initialStudents);
-  const [date] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [time, setTime] = useState("09:00-10:30");
+  const { record: students, update, save, message } = useCoachRecord(
+    `attendance:${date}:${selectedClass}:${time}`, initialStudents
+  );
   const [searchTerm, setSearchTerm] = useState("");
 
   const toggleStatus = (studentId: string) => {
-    setStudents((prev) =>
-      prev.map((s) => {
+    update(
+      students.map((s) => {
         if (s.id !== studentId) return s;
         const currentStatus = s.status;
         const config = statusConfig[currentStatus];
@@ -127,7 +129,8 @@ export default function CoachAttendancePage() {
           </label>
           <input
             type="date"
-            defaultValue={date}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
           />
         </div>
@@ -135,7 +138,7 @@ export default function CoachAttendancePage() {
           <label className="mb-1 block text-xs font-medium text-gray-500">
             시간
           </label>
-          <select className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
+          <select value={time} onChange={(e) => setTime(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
             <option>09:00-10:30</option>
             <option>11:00-12:30</option>
             <option>17:00-18:00</option>
@@ -213,8 +216,9 @@ export default function CoachAttendancePage() {
           })}
         </div>
 
-        <div className="mt-4 flex justify-end">
-          <button className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800">
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+          <span role="status" className="text-xs text-gray-600">{message}</span>
+          <button onClick={save} className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800">
             <Save className="h-4 w-4" />
             출석 저장
           </button>
